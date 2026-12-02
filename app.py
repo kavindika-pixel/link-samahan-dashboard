@@ -295,37 +295,47 @@ if page == "1. Executive Overview":
         )
         st.plotly_chart(style_fig(fig_fc, 400), use_container_width=True)
 
-    # Row 2: Monthly Revenue Trend + SKU Revenue Mix + Cross-Functional Health
-    r2_c1, r2_c2, r2_c3 = st.columns([1.4, 1, 1.1])
+    # Row 2: Aligned 3-Chart Executive Row
+    r2_c1, r2_c2, r2_c3 = st.columns([1.2, 1.0, 1.2])
+
     with r2_c1:
-        st.subheader("Monthly Revenue Trend (LKR M)")
+        st.markdown("#### Monthly Revenue (LKR M)")
         rev_m = sales.set_index("Date").resample("ME")["Revenue_LKR"].sum().reset_index()
         rev_m["Revenue_M"] = rev_m["Revenue_LKR"] / 1e6
-        fig_rev = px.area(rev_m, x="Date", y="Revenue_M", color_discrete_sequence=[BRAND_GREEN])
+        fig_rev = px.area(rev_m, x="Date", y="Revenue_M", color_discrete_sequence=[BRAND_GREEN], labels={"Revenue_M": "Revenue (M)"})
         fig_rev.update_traces(fillcolor="rgba(46, 158, 71, 0.22)")
-        st.plotly_chart(style_fig(fig_rev, 340), use_container_width=True)
+        fig_rev = style_fig(fig_rev, 340)
+        fig_rev.update_layout(margin=dict(l=15, r=15, t=20, b=40))
+        st.plotly_chart(fig_rev, use_container_width=True)
 
     with r2_c2:
-        st.subheader("Revenue Share by SKU")
+        st.markdown("#### Revenue Share by SKU")
         sku_rev = sales.groupby("SKU", as_index=False)["Revenue_LKR"].sum()
         fig_sku = px.pie(sku_rev, names="SKU", values="Revenue_LKR", hole=0.48, color_discrete_sequence=[BRAND_GREEN, BRAND_GOLD, BRAND_RED])
-        st.plotly_chart(style_fig(fig_sku, 340), use_container_width=True)
+        fig_sku = style_fig(fig_sku, 340)
+        fig_sku.update_layout(
+            margin=dict(l=10, r=10, t=20, b=45),
+            legend=dict(orientation="h", yanchor="top", y=-0.05, xanchor="center", x=0.5, font=dict(size=11))
+        )
+        st.plotly_chart(fig_sku, use_container_width=True)
 
     with r2_c3:
-        st.subheader("Supply Chain Health Scorecard")
+        st.markdown("#### Supply Chain Scorecard")
         mfg_eff = (mfg["Actual_Units"].sum() / mfg["Planned_Units"].sum()) * 100
         inv_health = (inv["Current_Stock"] >= inv["Reorder_Point"]).mean() * 100
         score_df = pd.DataFrame({
-            "Function": ["Manufacturing Plan", "Inventory Health", "Supplier OTD", "Distribution OTIF"],
+            "Function": ["Manufacturing", "Inventory", "Supplier OTD", "Dist. OTIF"],
             "Score (%)": [mfg_eff, inv_health, supplier_otd, otif_rate]
         })
         fig_sc = px.bar(
             score_df, x="Score (%)", y="Function", orientation="h", text_auto=".1f",
             color="Score (%)", color_continuous_scale=[[0, BRAND_RED], [0.65, BRAND_GOLD], [1, BRAND_GREEN]],
-            range_x=[0, 105]
+            range_x=[0, 108]
         )
+        fig_sc = style_fig(fig_sc, 340)
         fig_sc.update_coloraxes(showscale=False)
-        st.plotly_chart(style_fig(fig_sc, 340), use_container_width=True)
+        fig_sc.update_layout(margin=dict(l=15, r=15, t=20, b=40), yaxis_title="")
+        st.plotly_chart(fig_sc, use_container_width=True)
 
 # ==========================================
 # 2. DEMAND & AI FORECASTING (TimesFM 3.0)
