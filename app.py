@@ -167,14 +167,14 @@ def find_image(base_name):
 def style_fig(fig, height=380):
     fig.update_layout(
         height=height,
-        paper_bgcolor="rgba(0,0,0,0)",
+        paper_bgcolor="#FFFFFF",
         plot_bgcolor="#FFFFFF",
         font=dict(color=BRAND_BROWN),
         margin=dict(l=20, r=20, t=45, b=20),
         legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1)
     )
-    fig.update_xaxes(showgrid=False, linecolor="#E0D5A8")
-    fig.update_yaxes(gridcolor="#F3ECD2", linecolor="#E0D5A8")
+    fig.update_xaxes(showgrid=False, linecolor="#E0D5A8", tickfont=dict(color=BRAND_BROWN), title_font=dict(color=BRAND_BROWN))
+    fig.update_yaxes(gridcolor="#F3ECD2", linecolor="#E0D5A8", tickfont=dict(color=BRAND_BROWN), title_font=dict(color=BRAND_BROWN))
     return fig
 
 # ==========================================
