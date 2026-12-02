@@ -143,7 +143,7 @@ st.markdown(f"""
 """, unsafe_allow_html=True)
 
 def find_image(base_name):
-    for ext in [".png", ".jpg", ".jpeg", ".webp"]:
+    for ext in [".png", ".jpg", ".png", ".webp"]:
         if os.path.exists(base_name + ext):
             return base_name + ext
     return None
@@ -302,7 +302,7 @@ if page == "1. Executive Overview":
             with open(hero_path, "rb") as f:
                 b64_img = base64.b64encode(f.read()).decode()
             st.markdown(
-                f'<img src="data:image/jpeg;base64,{b64_img}" '
+                f'<img src="data:image/png;base64,{b64_img}" '
                 f'style="width:100%; height:125px; object-fit:cover; object-position:center 65%; '
                 f'border-radius:14px; border:1px solid #EBD88B; display:block;">',
                 unsafe_allow_html=True
