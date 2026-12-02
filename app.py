@@ -368,16 +368,6 @@ if page == "1. Executive Overview":
 
     with r2_c1:
         st.markdown("#### Monthly Revenue (LKR M)")
-        rev_m = sales.set_index("Date").resample("ME")["Revenue_LKR"].sum().reset_index()
-        rev_m["Revenue_M"] = rev_m["Revenue_LKR"] / 1e6
-        fig_rev = px.area(rev_m, x="Date", y="Revenue_M", color_discrete_sequence=[BRAND_GREEN], labels={"Revenue_M": "Revenue (M)"})
-        fig_rev.update_traces(fillcolor="rgba(46, 158, 71, 0.22)")
-        fig_rev = style_fig(fig_rev, 340)
-        fig_rev.update_layout(margin=dict(l=15, r=15, t=20, b=40))
-        st.plotly_chart(fig_rev, use_container_width=True)
-
-    with r2_c1:
-        st.markdown("#### Monthly Revenue (LKR M)")
         span_days = (sales["Date"].max() - sales["Date"].min()).days
 
         if span_days <= 45:
@@ -412,6 +402,17 @@ if page == "1. Executive Overview":
         fig_rev.update_xaxes(tickformat=tick_fmt)
         fig_rev.update_layout(margin=dict(l=15, r=15, t=20, b=40))
         st.plotly_chart(fig_rev, use_container_width=True)
+
+    with r2_c2:
+        st.markdown("#### Revenue Share by SKU")
+        sku_rev = sales.groupby("SKU", as_index=False)["Revenue_LKR"].sum()
+        fig_sku = px.pie(sku_rev, names="SKU", values="Revenue_LKR", hole=0.48, color_discrete_sequence=[BRAND_GREEN, BRAND_GOLD, BRAND_RED])
+        fig_sku = style_fig(fig_sku, 340)
+        fig_sku.update_layout(
+            margin=dict(l=10, r=10, t=20, b=45),
+            legend=dict(orientation="h", yanchor="top", y=-0.05, xanchor="center", x=0.5, font=dict(size=11))
+        )
+        st.plotly_chart(fig_sku, use_container_width=True)
 
     with r2_c3:
         st.markdown("#### Supply Chain Scorecard")
