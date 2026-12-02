@@ -376,16 +376,42 @@ if page == "1. Executive Overview":
         fig_rev.update_layout(margin=dict(l=15, r=15, t=20, b=40))
         st.plotly_chart(fig_rev, use_container_width=True)
 
-    with r2_c2:
-        st.markdown("#### Revenue Share by SKU")
-        sku_rev = sales.groupby("SKU", as_index=False)["Revenue_LKR"].sum()
-        fig_sku = px.pie(sku_rev, names="SKU", values="Revenue_LKR", hole=0.48, color_discrete_sequence=[BRAND_GREEN, BRAND_GOLD, BRAND_RED])
-        fig_sku = style_fig(fig_sku, 340)
-        fig_sku.update_layout(
-            margin=dict(l=10, r=10, t=20, b=45),
-            legend=dict(orientation="h", yanchor="top", y=-0.05, xanchor="center", x=0.5, font=dict(size=11))
+    with r2_c1:
+        st.markdown("#### Monthly Revenue (LKR M)")
+        span_days = (sales["Date"].max() - sales["Date"].min()).days
+
+        if span_days <= 45:
+            # Automatically switch to Daily view for short date filter ranges
+            rev_df = sales.groupby("Date", as_index=False)["Revenue_LKR"].sum()
+            rev_df["Revenue_M"] = rev_df["Revenue_LKR"] / 1e6
+            x_col, tick_fmt = "Date", "%b %d, %Y"
+        else:
+            # Group by Month-Start so every point aligns directly above its month label
+            rev_df = (
+                sales.assign(Month=sales["Date"].dt.to_period("M").dt.to_timestamp())
+                .groupby("Month", as_index=False)
+                .agg(Revenue_LKR=("Revenue_LKR", "sum"), Days=("Date", "nunique"))
+            )
+            # Exclude incomplete partial edge months (<15 days) to prevent fake drop-offs
+            complete_months = rev_df[rev_df["Days"] >= 15]
+            if len(complete_months) >= 2:
+                rev_df = complete_months
+            rev_df["Revenue_M"] = rev_df["Revenue_LKR"] / 1e6
+            x_col, tick_fmt = "Month", "%b %Y"
+
+        fig_rev = px.area(
+            rev_df, x=x_col, y="Revenue_M", markers=True,
+            color_discrete_sequence=[BRAND_GREEN],
+            labels={x_col: "Date", "Revenue_M": "Revenue (M)"}
         )
-        st.plotly_chart(fig_sku, use_container_width=True)
+        fig_rev.update_traces(
+            fillcolor="rgba(46, 158, 71, 0.22)",
+            hovertemplate=f"%{{x|{tick_fmt}}}<br>Revenue: LKR %{{y:,.2f}}M<extra></extra>"
+        )
+        fig_rev = style_fig(fig_rev, 340)
+        fig_rev.update_xaxes(tickformat=tick_fmt)
+        fig_rev.update_layout(margin=dict(l=15, r=15, t=20, b=40))
+        st.plotly_chart(fig_rev, use_container_width=True)
 
     with r2_c3:
         st.markdown("#### Supply Chain Scorecard")
