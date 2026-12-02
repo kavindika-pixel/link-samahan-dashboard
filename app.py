@@ -1,23 +1,22 @@
 import os
+import base64
+from PIL import Image
 import streamlit as st
 import pandas as pd
 import numpy as np
 import plotly.express as px
 import plotly.graph_objects as go
-import os
-import base64
-from PIL import Image
 
 # ==========================================
-# PAGE CONFIGURATION & SAMAHAN BRAND PALETTE
+# PAGE CONFIGURATION & VEDAHEAL BRAND PALETTE
 # ==========================================
 st.set_page_config(
-    page_title="Link Samahan | Supply Chain Control Tower",
+    page_title="Ceylon VedaHeal | Supply Chain Control Tower",
     page_icon="🌿",
     layout="wide"
 )
 
-# Brand Colors extracted from Link Natural / Samahan identity
+# Brand Colors extracted from Ceylon VedaHeal identity
 BRAND_GREEN = "#2E9E47"
 BRAND_DARK_GREEN = "#1B6B2F"
 BRAND_GOLD = "#F4C430"
@@ -25,12 +24,12 @@ BRAND_AMBER = "#D99B00"
 BRAND_RED = "#D93829"
 BRAND_BROWN = "#4A3728"
 BRAND_CREAM = "#FBF5D6"
-SAMAHAN_PALETTE = [BRAND_GREEN, BRAND_AMBER, BRAND_RED, BRAND_BROWN, "#7CB342", "#E67E22"]
+VEDAHEAL_PALETTE = [BRAND_GREEN, BRAND_AMBER, BRAND_RED, BRAND_BROWN, "#7CB342", "#E67E22"]
 
-# Custom CSS for Executive Cards, Brand Banner & Compact Samahan Sidebar
+# Custom CSS for Executive Cards, Brand Banner & Compact Sidebar
 st.markdown(f"""
 <style>
-    /* 1. Samahan Navigation Bar (Sidebar) Background & Compact Spacing */
+    /* 1. Navigation Bar (Sidebar) Background & Compact Spacing */
     section[data-testid="stSidebar"] {{
         background: linear-gradient(180deg, #FBF5D6 0%, #F5E29C 100%);
         border-right: 2px solid #E5D283;
@@ -93,7 +92,7 @@ st.markdown(f"""
     }}
 
     /* 3. Branded Header Banner (Fixed Height to Match Hero Image) */
-    .samahan-banner {{
+    .brand-banner {{
         background: linear-gradient(135deg, #FFFDF5 0%, {BRAND_CREAM} 65%, #F8E596 100%);
         border: 1px solid #EBD88B;
         border-left: 8px solid {BRAND_GREEN};
@@ -105,24 +104,24 @@ st.markdown(f"""
         justify-content: center;
         box-sizing: border-box;
     }}
-    .link-badge {{
+    .brand-badge {{
         display: inline-block;
         background-color: {BRAND_RED};
         color: white;
         font-weight: 800;
         padding: 4px 11px;
         border-radius: 50%;
-        font-size: 0.95rem;
+        font-size: 0.9rem;
         margin-right: 6px;
         vertical-align: middle;
     }}
-    .samahan-title {{
+    .brand-title {{
         color: {BRAND_GREEN};
         font-size: 1.9rem;
         font-weight: 800;
         vertical-align: middle;
     }}
-    .samahan-sub {{
+    .brand-sub {{
         color: {BRAND_BROWN};
         font-size: 0.98rem;
         margin-top: 6px;
@@ -173,7 +172,12 @@ def load_data():
     mfg = pd.read_csv("3_manufacturing.csv", parse_dates=["Date"])
     inv = pd.read_csv("4_inventory.csv")
     dist = pd.read_csv("5_distribution.csv", parse_dates=["Dispatch_Date", "Expected_Delivery", "Actual_Delivery"])
-    
+
+    # Dynamically rebrand SKU names for the dummy brand without altering CSV files
+    for df in (sales, forecast, inv):
+        if "SKU" in df.columns:
+            df["SKU"] = df["SKU"].astype(str).str.replace("Samahan_", "VedaHeal_", regex=False)
+
     # Precompute helpful analytical columns
     dist["Delay_Days"] = (dist["Actual_Delivery"] - dist["Expected_Delivery"]).dt.days
     dist["Transit_Days"] = (dist["Actual_Delivery"] - dist["Dispatch_Date"]).dt.days
@@ -186,9 +190,9 @@ sales, forecast, proc, mfg, inv, dist = load_data()
 # ==========================================
 # SIDEBAR NAVIGATION & BRANDING
 # ==========================================
-logo_path = find_image("samahan_logo")
-product_path = find_image("samahan_product")
-hero_path = find_image("samahan_hero")
+logo_path = find_image("vedaheal_logo")
+product_path = find_image("vedaheal_product")
+hero_path = find_image("vedaheal_hero")
 
 if logo_path:
     img = Image.open(logo_path).convert("RGBA")
@@ -199,9 +203,9 @@ if logo_path:
 else:
     st.sidebar.markdown(
         f'<div style="text-align:center; padding:10px 0;">'
-        f'<span class="link-badge">Link</span>'
-        f'<span style="color:{BRAND_GREEN}; font-size:1.6rem; font-weight:800;">Samahan</span>'
-        f'<div style="color:{BRAND_BROWN}; font-size:0.8rem;">Link Natural Products</div></div>',
+        f'<span class="brand-badge">Ceylon</span>'
+        f'<span style="color:{BRAND_GREEN}; font-size:1.6rem; font-weight:800;">VedaHeal</span>'
+        f'<div style="color:{BRAND_BROWN}; font-size:0.8rem;">Ceylon Naturals</div></div>',
         unsafe_allow_html=True
     )
 
@@ -275,21 +279,21 @@ if sales.empty:
 
 st.sidebar.divider()
 if product_path:
-    st.sidebar.image(product_path, caption="Flagship Product: Link Samahan", use_container_width=True)
+    st.sidebar.image(product_path, caption="Flagship Product: Ceylon VedaHeal", use_container_width=True)
 st.sidebar.info("🌿 **AI Engine:** Pretrained Google TimesFM 3.0\n\n📊 **Data:** End-to-End Synthetic Demo")
 
 # ==========================================
 # 1. EXECUTIVE OVERVIEW
 # ==========================================
 if page == "1. Executive Overview":
-    # Hero Banner + Small Space + Exact-Height Samahan Tea Photo
+    # Hero Banner + Small Space + Exact-Height VedaHeal Tea Photo
     b_col1, b_spacer, b_col2 = st.columns([4.4, 0.12, 1.15], vertical_alignment="center")
     with b_col1:
         st.markdown(
-            '<div class="samahan-banner">'
-            '<div><span class="link-badge">Link</span>'
-            '<span class="samahan-title">Samahan Supply Chain Control Tower</span></div>'
-            '<div class="samahan-sub">End-to-end visibility across Procurement, Manufacturing, Inventory, Logistics & Google TimesFM 3.0 Demand Forecasting.</div>'
+            '<div class="brand-banner">'
+            '<div><span class="brand-badge">Ceylon</span>'
+            '<span class="brand-title">VedaHeal Supply Chain Control Tower</span></div>'
+            '<div class="brand-sub">End-to-end visibility across Procurement, Manufacturing, Inventory, Logistics & Google TimesFM 3.0 Demand Forecasting.</div>'
             '</div>',
             unsafe_allow_html=True
         )
@@ -529,7 +533,7 @@ elif page == "3. Procurement & Herbs":
         fig_quad = px.scatter(
             sup_perf, x="Avg_Lead_Time", y="OTD_Rate", size="Total_Spend", color="Material_Name",
             hover_name="Supplier_Name", text="Supplier_Name",
-            color_discrete_sequence=SAMAHAN_PALETTE,
+            color_discrete_sequence=VEDAHEAL_PALETTE,
             labels={"Avg_Lead_Time": "Avg Lead Time (Days)", "OTD_Rate": "On-Time Delivery (%)"}
         )
         fig_quad.update_traces(textposition="top center")
@@ -544,7 +548,7 @@ elif page == "3. Procurement & Herbs":
     with col2:
         st.subheader("Spend Distribution by Supplier")
         sup_spend = p_df.groupby("Supplier_Name", as_index=False)["Total_Cost_LKR"].sum()
-        fig_pie = px.pie(sup_spend, names="Supplier_Name", values="Total_Cost_LKR", hole=0.45, color_discrete_sequence=SAMAHAN_PALETTE)
+        fig_pie = px.pie(sup_spend, names="Supplier_Name", values="Total_Cost_LKR", hole=0.45, color_discrete_sequence=VEDAHEAL_PALETTE)
         st.plotly_chart(style_fig(fig_pie, 390), use_container_width=True)
 
     # Row 2: Monthly Procurement Spend + Lead Time Variability Box Plot
@@ -553,7 +557,7 @@ elif page == "3. Procurement & Herbs":
         st.subheader("Monthly Herbal Procurement Spend (LKR)")
         p_monthly = p_df.assign(Month=p_df["Order_Date"].dt.to_period("M").dt.to_timestamp())
         p_monthly = p_monthly.groupby(["Month", "Material_Name"], as_index=False)["Total_Cost_LKR"].sum()
-        fig_pm = px.bar(p_monthly, x="Month", y="Total_Cost_LKR", color="Material_Name", color_discrete_sequence=SAMAHAN_PALETTE)
+        fig_pm = px.bar(p_monthly, x="Month", y="Total_Cost_LKR", color="Material_Name", color_discrete_sequence=VEDAHEAL_PALETTE)
         fig_pm = style_fig(fig_pm, 360)
         fig_pm.update_layout(
             margin=dict(l=20, r=20, t=45, b=20),
@@ -563,7 +567,7 @@ elif page == "3. Procurement & Herbs":
 
     with r2_2:
         st.subheader("Lead Time Variability by Herb (Days)")
-        fig_lt = px.box(p_df, x="Material_Name", y="Lead_Time_Days", color="Material_Name", color_discrete_sequence=SAMAHAN_PALETTE)
+        fig_lt = px.box(p_df, x="Material_Name", y="Lead_Time_Days", color="Material_Name", color_discrete_sequence=VEDAHEAL_PALETTE)
         fig_lt.update_layout(showlegend=False)
         st.plotly_chart(style_fig(fig_lt, 360), use_container_width=True)
 
@@ -604,7 +608,7 @@ elif page == "4. Manufacturing & Production":
         fig_def.add_hline(y=2.0, line_dash="dash", line_color=BRAND_BROWN, annotation_text="2.0% Max Defect Threshold")
         st.plotly_chart(style_fig(fig_def, 360), use_container_width=True)
 
-    # Row 2: Downtime by Plant Line + Downtime vs Output Shortfall
+    # Row 2: Downtime by Plant Line + Plant Line Scorecard
     r2_1, r2_2 = st.columns(2)
     with r2_1:
         st.subheader("Monthly Machine Downtime by Line (Hours)")
@@ -747,7 +751,7 @@ elif page == "6. Distribution & Logistics":
 
     with r2_2:
         st.subheader("Transport Cost Distribution by District (LKR)")
-        fig_cost = px.box(d_df, x="Destination_District", y="Transport_Cost_LKR", color="Destination_District", color_discrete_sequence=SAMAHAN_PALETTE)
+        fig_cost = px.box(d_df, x="Destination_District", y="Transport_Cost_LKR", color="Destination_District", color_discrete_sequence=VEDAHEAL_PALETTE)
         fig_cost.update_layout(showlegend=False)
         st.plotly_chart(style_fig(fig_cost, 350), use_container_width=True)
 
