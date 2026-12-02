@@ -24,10 +24,41 @@ BRAND_BROWN = "#4A3728"
 BRAND_CREAM = "#FBF5D6"
 SAMAHAN_PALETTE = [BRAND_GREEN, BRAND_AMBER, BRAND_RED, BRAND_BROWN, "#7CB342", "#E67E22"]
 
-# Custom CSS for Executive Cards, Brand Banner & Tables
+# Custom CSS for Executive Cards, Brand Banner & Compact Samahan Sidebar
 st.markdown(f"""
 <style>
-    /* KPI Metric Card Styling */
+    /* 1. Samahan Navigation Bar (Sidebar) Background & Compact Spacing */
+    section[data-testid="stSidebar"] {{
+        background: linear-gradient(180deg, #FBF5D6 0%, #F5E29C 100%);
+        border-right: 2px solid #E5D283;
+    }}
+    section[data-testid="stSidebar"] div[data-testid="stSidebarHeader"] {{
+        padding-top: 0.5rem;
+        padding-bottom: 0rem;
+        height: auto;
+    }}
+    section[data-testid="stSidebar"] div[data-testid="stSidebarUserContent"] {{
+        padding-top: 0.2rem !important;
+        padding-bottom: 0.8rem !important;
+    }}
+    section[data-testid="stSidebar"] div[data-testid="stVerticalBlock"] {{
+        gap: 0.45rem !important;
+    }}
+    section[data-testid="stSidebar"] hr {{
+        margin: 0.35rem 0 !important;
+        border-color: #DEC874;
+    }}
+    section[data-testid="stSidebar"] div[data-testid="stImage"] {{
+        margin-top: -6px !important;
+        margin-bottom: -6px !important;
+        display: flex;
+        justify-content: center;
+    }}
+    section[data-testid="stSidebar"] div[data-testid="stImage"] img {{
+        border-radius: 10px;
+    }}
+
+    /* 2. KPI Metric Card Styling */
     div[data-testid="stMetric"] {{
         background-color: #FFFFFF;
         border: 1px solid #EFE4B0;
@@ -45,7 +76,8 @@ st.markdown(f"""
         color: {BRAND_DARK_GREEN};
         font-weight: 700;
     }}
-    /* Branded Header Banner */
+
+    /* 3. Branded Header Banner */
     .samahan-banner {{
         background: linear-gradient(135deg, #FFFDF5 0%, {BRAND_CREAM} 65%, #F8E596 100%);
         border: 1px solid #EBD88B;
@@ -76,7 +108,8 @@ st.markdown(f"""
         font-size: 0.98rem;
         margin-top: 6px;
     }}
-    /* Section Headings */
+
+    /* 4. Section Headings */
     h1, h2, h3 {{
         color: {BRAND_DARK_GREEN} !important;
     }}
