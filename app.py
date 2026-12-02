@@ -4,6 +4,8 @@ import pandas as pd
 import numpy as np
 import plotly.express as px
 import plotly.graph_objects as go
+import os
+from PIL import Image
 
 # ==========================================
 # PAGE CONFIGURATION & SAMAHAN BRAND PALETTE
@@ -163,7 +165,11 @@ logo_path = find_image("samahan_logo")
 product_path = find_image("samahan_product")
 
 if logo_path:
-    st.sidebar.image(logo_path, use_container_width=True)
+    img = Image.open(logo_path).convert("RGBA")
+    bbox = img.getbbox()
+    if bbox:
+        img = img.crop(bbox)
+    st.sidebar.image(img, use_container_width=True)
 else:
     st.sidebar.markdown(
         f'<div style="text-align:center; padding:10px 0;">'
