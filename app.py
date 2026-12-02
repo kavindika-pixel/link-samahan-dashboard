@@ -219,22 +219,29 @@ st.sidebar.info("🌿 **AI Engine:** Pretrained Google TimesFM 3.0\n\n📊 **Dat
 # 1. EXECUTIVE OVERVIEW
 # ==========================================
 if page == "1. Executive Overview":
-    # Hero Banner + Small Space + New Samahan Tea Photo (Executive Overview Only)
-    b_col1, b_spacer, b_col2 = st.columns([4.5, 0.12, 1.05], vertical_alignment="center")
+    # Hero Banner + Small Space + Exact-Height Samahan Tea Photo
+    b_col1, b_spacer, b_col2 = st.columns([4.4, 0.12, 1.15], vertical_alignment="center")
     with b_col1:
         st.markdown(
             '<div class="samahan-banner">'
-            '<span class="link-badge">Link</span>'
-            '<span class="samahan-title">Samahan Supply Chain Control Tower</span>'
+            '<div><span class="link-badge">Link</span>'
+            '<span class="samahan-title">Samahan Supply Chain Control Tower</span></div>'
             '<div class="samahan-sub">End-to-end visibility across Procurement, Manufacturing, Inventory, Logistics & Google TimesFM 3.0 Demand Forecasting.</div>'
             '</div>',
             unsafe_allow_html=True
         )
     with b_col2:
         if hero_path:
-            st.image(hero_path, use_container_width=True)
+            with open(hero_path, "rb") as f:
+                b64_img = base64.b64encode(f.read()).decode()
+            st.markdown(
+                f'<img src="data:image/jpeg;base64,{b64_img}" '
+                f'style="width:100%; height:125px; object-fit:cover; object-position:center 65%; '
+                f'border-radius:14px; border:1px solid #EBD88B; display:block;">',
+                unsafe_allow_html=True
+            )
 
-    st.markdown("<div style='height: 12px;'></div>", unsafe_allow_html=True)
+    st.markdown("<div style='height: 14px;'></div>", unsafe_allow_html=True)
 
     # Top Executive KPIs
     total_rev = sales["Revenue_LKR"].sum() / 1e6
