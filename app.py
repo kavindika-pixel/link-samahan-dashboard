@@ -175,6 +175,7 @@ sales, forecast, proc, mfg, inv, dist = load_data()
 # ==========================================
 logo_path = find_image("samahan_logo")
 product_path = find_image("samahan_product")
+hero_path = find_image("samahan_hero")
 
 if logo_path:
     img = Image.open(logo_path).convert("RGBA")
@@ -213,8 +214,8 @@ st.sidebar.info("🌿 **AI Engine:** Pretrained Google TimesFM 3.0\n\n📊 **Dat
 # 1. EXECUTIVE OVERVIEW
 # ==========================================
 if page == "1. Executive Overview":
-    # Hero Banner Vertically Aligned with Compact Product Image
-    b_col1, b_col2 = st.columns([4.5, 1], vertical_alignment="center")
+    # Hero Banner + Small Space + New Samahan Tea Photo (Executive Overview Only)
+    b_col1, b_spacer, b_col2 = st.columns([4.5, 0.12, 1.05], vertical_alignment="center")
     with b_col1:
         st.markdown(
             '<div class="samahan-banner">'
@@ -225,12 +226,8 @@ if page == "1. Executive Overview":
             unsafe_allow_html=True
         )
     with b_col2:
-        if product_path:
-            prod_img = Image.open(product_path).convert("RGBA")
-            bbox = prod_img.getbbox()
-            if bbox:
-                prod_img = prod_img.crop(bbox)
-            st.image(prod_img, width=115)
+        if hero_path:
+            st.image(hero_path, use_container_width=True)
 
     st.markdown("<div style='height: 12px;'></div>", unsafe_allow_html=True)
 
