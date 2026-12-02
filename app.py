@@ -438,16 +438,15 @@ elif page == "2. Demand & AI Forecasting":
         fill="toself", fillcolor="rgba(46, 158, 71, 0.20)", line=dict(color="rgba(255,255,255,0)"),
         name="80% Confidence Interval"
     ))
-    fig_main.update_layout(st.subheader(f"Sales & 60-Day Forecast: {selected_sku} in {selected_loc}")
-fig_main = style_fig(fig_main, 410)
-fig_main.update_layout(
-    xaxis_title="Date",
-    yaxis_title="Units",
-    margin=dict(l=20, r=20, t=35, b=20),
-    legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0)
-)
-st.plotly_chart(fig_main, use_container_width=True))
-    st.plotly_chart(style_fig(fig_main, 410), use_container_width=True)
+   st.subheader(f"Sales & 60-Day Forecast: {selected_sku} in {selected_loc}")
+    fig_main = style_fig(fig_main, 410)
+    fig_main.update_layout(
+        xaxis_title="Date",
+        yaxis_title="Units",
+        margin=dict(l=20, r=20, t=35, b=20),
+        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0)
+    )
+    st.plotly_chart(fig_main, use_container_width=True)
 
     # Row 2: Monsoon Impact + Promo/Holiday Lift
     c_left, c_right = st.columns(2)
