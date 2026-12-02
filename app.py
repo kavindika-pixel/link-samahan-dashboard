@@ -211,6 +211,61 @@ page = st.sidebar.radio(
 )
 
 st.sidebar.divider()
+# ==========================================
+# GLOBAL SIDEBAR FILTERS (Date, District, SKU)
+# ==========================================
+st.sidebar.markdown("### 🔍 Global Filters")
+
+# 1. Date Range Filter (Applies to Sales, Procurement, Manufacturing & Logistics)
+min_date = sales["Date"].min().date()
+max_date = sales["Date"].max().date()
+
+date_range = st.sidebar.date_input(
+    "Select Date Range",
+    value=(min_date, max_date),
+    min_value=min_date,
+    max_value=max_date
+)
+
+# Handle both single-date selection (mid-click) and full range safely
+if isinstance(date_range, tuple) and len(date_range) == 2:
+    start_dt, end_dt = pd.to_datetime(date_range[0]), pd.to_datetime(date_range[1])
+else:
+    start_dt = pd.to_datetime(date_range[0] if isinstance(date_range, tuple) else date_range)
+    end_dt = pd.to_datetime(max_date)
+
+# 2. District / Location Filter
+all_locs = sorted(sales["Location"].unique())
+selected_locs = st.sidebar.multiselect("Filter Districts", all_locs, default=all_locs)
+
+# 3. SKU Filter
+all_skus = sorted(sales["SKU"].unique())
+selected_skus = st.sidebar.multiselect("Filter SKUs", all_skus, default=all_skus)
+
+# Apply Filters Across All Supply Chain Tables
+sales = sales[
+    (sales["Date"] >= start_dt) & (sales["Date"] <= end_dt) &
+    (sales["Location"].isin(selected_locs)) & (sales["SKU"].isin(selected_skus))
+]
+forecast = forecast[
+    (forecast["Location"].isin(selected_locs)) & (forecast["SKU"].isin(selected_skus))
+]
+proc = proc[(proc["Order_Date"] >= start_dt) & (proc["Order_Date"] <= end_dt)]
+mfg = mfg[(mfg["Date"] >= start_dt) & (mfg["Date"] <= end_dt)]
+inv = inv[
+    (inv["Warehouse_Location"].isin(selected_locs)) & (inv["SKU"].isin(selected_skus))
+]
+dist = dist[
+    (dist["Dispatch_Date"] >= start_dt) & (dist["Dispatch_Date"] <= end_dt) &
+    (dist["Destination_District"].isin(selected_locs))
+]
+
+# Guardrail if user clears all filters
+if sales.empty:
+    st.warning("⚠️ No data matches your current filter selection. Please adjust the Date Range, District, or SKU filters in the sidebar.")
+    st.stop()
+
+st.sidebar.divider()
 if product_path:
     st.sidebar.image(product_path, caption="Flagship Product: Link Samahan", use_container_width=True)
 st.sidebar.info("🌿 **AI Engine:** Pretrained Google TimesFM 3.0\n\n📊 **Data:** End-to-End Synthetic Demo")
