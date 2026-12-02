@@ -71,10 +71,10 @@ if page == "Executive Overview":
     col_map, col_bar = st.columns([1.2, 1])
     with col_map:
         st.subheader("Sri Lanka Demand Hotspots")
-        fig_map = px.scatter_mapbox(
+        fig_map = px.scatter_map(
             loc_summary, lat="lat", lon="lon", size="Units_Sold", color="Units_Sold",
             hover_name="Location", zoom=6.2, center={"lat": 7.8731, "lon": 80.7718},
-            mapbox_style="carto-positron", color_continuous_scale="Greens"
+            map_style="carto-positron", color_continuous_scale="Greens"
         )
         fig_map.update_layout(margin={"r":0,"t":0,"l":0,"b":0})
         st.plotly_chart(fig_map, use_container_width=True)
