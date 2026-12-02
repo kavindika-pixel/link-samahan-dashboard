@@ -218,7 +218,8 @@ page = st.sidebar.radio(
         "3. Procurement & Herbs",
         "4. Manufacturing & Production",
         "5. Inventory & Warehousing",
-        "6. Distribution & Logistics"
+        "6. Distribution & Logistics",
+        "7. User Guide & Help"
     ]
 )
 
