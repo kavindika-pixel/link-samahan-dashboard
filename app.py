@@ -430,7 +430,7 @@ elif page == "2. Demand & AI Forecasting":
         fill="toself", fillcolor="rgba(46, 158, 71, 0.20)", line=dict(color="rgba(255,255,255,0)"),
         name="80% Confidence Interval"
     ))
-    fig_main.update_layout(title=f"Historical Sales vs. 60-Day AI Forecast ({selected_sku} — {selected_loc})", xaxis_title="Date", yaxis_title="Units")
+    fig_main.update_layout(title=f"Sales & 60-Day Forecast: {selected_sku} in {selected_loc}", xaxis_title="Date", yaxis_title="Units")
     st.plotly_chart(style_fig(fig_main, 410), use_container_width=True)
 
     # Row 2: Monsoon Impact + Promo/Holiday Lift
