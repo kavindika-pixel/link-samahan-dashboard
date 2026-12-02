@@ -33,6 +33,22 @@ st.markdown(f"""
     section[data-testid="stSidebar"] {{
         background: linear-gradient(180deg, #FBF5D6 0%, #F5E29C 100%);
         border-right: 2px solid #E5D283;
+        color: {BRAND_BROWN} !important;
+    }}
+    section[data-testid="stSidebar"] p,
+    section[data-testid="stSidebar"] span,
+    section[data-testid="stSidebar"] label,
+    section[data-testid="stSidebar"] div[data-testid="stMarkdownContainer"] {{
+        color: {BRAND_BROWN} !important;
+    }}
+    section[data-testid="stSidebar"] h1,
+    section[data-testid="stSidebar"] h2,
+    section[data-testid="stSidebar"] h3 {{
+        color: {BRAND_DARK_GREEN} !important;
+    }}
+    section[data-testid="stSidebar"] {{
+        background: linear-gradient(180deg, #FBF5D6 0%, #F5E29C 100%);
+        border-right: 2px solid #E5D283;
     }}
     section[data-testid="stSidebar"] div[data-testid="stSidebarHeader"] {{
         padding-top: 0.5rem;
