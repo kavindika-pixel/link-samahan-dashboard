@@ -1,16 +1,110 @@
+import os
 import streamlit as st
 import pandas as pd
+import numpy as np
 import plotly.express as px
 import plotly.graph_objects as go
 
-# Page Configuration
+# ==========================================
+# PAGE CONFIGURATION & SAMAHAN BRAND PALETTE
+# ==========================================
 st.set_page_config(
     page_title="Link Samahan | Supply Chain Control Tower",
     page_icon="🌿",
     layout="wide"
 )
 
-# Load Data (Cached for instant speed)
+# Brand Colors extracted from Link Natural / Samahan identity
+BRAND_GREEN = "#2E9E47"
+BRAND_DARK_GREEN = "#1B6B2F"
+BRAND_GOLD = "#F4C430"
+BRAND_AMBER = "#D99B00"
+BRAND_RED = "#D93829"
+BRAND_BROWN = "#4A3728"
+BRAND_CREAM = "#FBF5D6"
+SAMAHAN_PALETTE = [BRAND_GREEN, BRAND_AMBER, BRAND_RED, BRAND_BROWN, "#7CB342", "#E67E22"]
+
+# Custom CSS for Executive Cards, Brand Banner & Tables
+st.markdown(f"""
+<style>
+    /* KPI Metric Card Styling */
+    div[data-testid="stMetric"] {{
+        background-color: #FFFFFF;
+        border: 1px solid #EFE4B0;
+        border-left: 5px solid {BRAND_GREEN};
+        padding: 14px 18px;
+        border-radius: 10px;
+        box-shadow: 0 2px 6px rgba(74, 55, 40, 0.06);
+    }}
+    div[data-testid="stMetricLabel"] {{
+        color: {BRAND_BROWN};
+        font-weight: 600;
+        font-size: 0.9rem;
+    }}
+    div[data-testid="stMetricValue"] {{
+        color: {BRAND_DARK_GREEN};
+        font-weight: 700;
+    }}
+    /* Branded Header Banner */
+    .samahan-banner {{
+        background: linear-gradient(135deg, #FFFDF5 0%, {BRAND_CREAM} 65%, #F8E596 100%);
+        border: 1px solid #EBD88B;
+        border-left: 8px solid {BRAND_GREEN};
+        border-radius: 14px;
+        padding: 18px 24px;
+        margin-bottom: 20px;
+    }}
+    .link-badge {{
+        display: inline-block;
+        background-color: {BRAND_RED};
+        color: white;
+        font-weight: 800;
+        padding: 4px 11px;
+        border-radius: 50%;
+        font-size: 0.95rem;
+        margin-right: 6px;
+        vertical-align: middle;
+    }}
+    .samahan-title {{
+        color: {BRAND_GREEN};
+        font-size: 1.9rem;
+        font-weight: 800;
+        vertical-align: middle;
+    }}
+    .samahan-sub {{
+        color: {BRAND_BROWN};
+        font-size: 0.98rem;
+        margin-top: 6px;
+    }}
+    /* Section Headings */
+    h1, h2, h3 {{
+        color: {BRAND_DARK_GREEN} !important;
+    }}
+</style>
+""", unsafe_allow_html=True)
+
+def find_image(base_name):
+    for ext in [".png", ".jpg", ".jpeg", ".webp"]:
+        if os.path.exists(base_name + ext):
+            return base_name + ext
+    return None
+
+def style_fig(fig, height=380):
+    fig.update_layout(
+        height=height,
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="#FFFFFF",
+        font=dict(color=BRAND_BROWN),
+        margin=dict(l=20, r=20, t=45, b=20),
+        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1)
+    )
+    fig.update_xaxes(showgrid=False, linecolor="#E0D5A8")
+    fig.update_yaxes(gridcolor="#F3ECD2", linecolor="#E0D5A8")
+    return fig
+
+# ==========================================
+# LOAD DATA (CACHED)
+# ==========================================
 @st.cache_data
 def load_data():
     sales = pd.read_csv("1_demand_sales.csv", parse_dates=["Date"])
@@ -19,180 +113,490 @@ def load_data():
     mfg = pd.read_csv("3_manufacturing.csv", parse_dates=["Date"])
     inv = pd.read_csv("4_inventory.csv")
     dist = pd.read_csv("5_distribution.csv", parse_dates=["Dispatch_Date", "Expected_Delivery", "Actual_Delivery"])
+    
+    # Precompute helpful analytical columns
+    dist["Delay_Days"] = (dist["Actual_Delivery"] - dist["Expected_Delivery"]).dt.days
+    dist["Transit_Days"] = (dist["Actual_Delivery"] - dist["Dispatch_Date"]).dt.days
+    mfg["Shortfall_Units"] = (mfg["Planned_Units"] - mfg["Actual_Units"]).clip(lower=0)
+    mfg["Achievement_Pct"] = (mfg["Actual_Units"] / mfg["Planned_Units"]) * 100
     return sales, forecast, proc, mfg, inv, dist
 
 sales, forecast, proc, mfg, inv, dist = load_data()
 
-# Sidebar Navigation
-st.sidebar.title("🌿 Link Samahan")
-st.sidebar.caption("Supply Chain Control Tower (Demo)")
+# ==========================================
+# SIDEBAR NAVIGATION & BRANDING
+# ==========================================
+logo_path = find_image("samahan_logo")
+product_path = find_image("samahan_product")
+
+if logo_path:
+    st.sidebar.image(logo_path, use_container_width=True)
+else:
+    st.sidebar.markdown(
+        f'<div style="text-align:center; padding:10px 0;">'
+        f'<span class="link-badge">Link</span>'
+        f'<span style="color:{BRAND_GREEN}; font-size:1.6rem; font-weight:800;">Samahan</span>'
+        f'<div style="color:{BRAND_BROWN}; font-size:0.8rem;">Link Natural Products</div></div>',
+        unsafe_allow_html=True
+    )
+
+st.sidebar.divider()
 page = st.sidebar.radio(
-    "Navigate Supply Chain Functions",
+    "Supply Chain Functions",
     [
-        "Executive Overview",
-        "Demand & AI Forecasting",
-        "Procurement & Herbs",
-        "Manufacturing & Production",
-        "Inventory & Warehousing",
-        "Distribution & Logistics"
+        "1. Executive Overview",
+        "2. Demand & AI Forecasting",
+        "3. Procurement & Herbs",
+        "4. Manufacturing & Production",
+        "5. Inventory & Warehousing",
+        "6. Distribution & Logistics"
     ]
 )
+
+st.sidebar.divider()
+if product_path:
+    st.sidebar.image(product_path, caption="Flagship Product: Link Samahan", use_container_width=True)
+st.sidebar.info("🌿 **AI Engine:** Pretrained Google TimesFM 3.0\n\n📊 **Data:** End-to-End Synthetic Demo")
 
 # ==========================================
 # 1. EXECUTIVE OVERVIEW
 # ==========================================
-if page == "Executive Overview":
-    st.title("Executive Supply Chain Overview")
-    
-    # Top KPIs
+if page == "1. Executive Overview":
+    # Hero Banner with Optional Product Image
+    b_col1, b_col2 = st.columns([3.2, 1])
+    with b_col1:
+        st.markdown(
+            '<div class="samahan-banner">'
+            '<span class="link-badge">Link</span>'
+            '<span class="samahan-title">Samahan Supply Chain Control Tower</span>'
+            '<div class="samahan-sub">End-to-end visibility across Procurement, Manufacturing, Inventory, Logistics & Google TimesFM 3.0 Demand Forecasting.</div>'
+            '</div>',
+            unsafe_allow_html=True
+        )
+    with b_col2:
+        if product_path:
+            st.image(product_path, use_container_width=True)
+
+    # Top Executive KPIs
     total_rev = sales["Revenue_LKR"].sum() / 1e6
+    total_units = sales["Units_Sold"].sum() / 1e6
     otif_rate = (dist["Status"] == "Delivered").mean() * 100
     supplier_otd = proc["On_Time_Delivery"].mean() * 100
-    stockout_risks = int(inv["Stockout_Risk_Flag"].sum())
-    
-    c1, c2, c3, c4 = st.columns(4)
-    c1.metric("Total Historical Revenue", f"LKR {total_rev:,.1f}M")
-    c2.metric("Distribution On-Time Rate", f"{otif_rate:.1f}%")
-    c3.metric("Supplier On-Time Delivery", f"{supplier_otd:.1f}%")
-    c4.metric("SKUs at Stockout Risk", f"{stockout_risks}", delta="Action Needed" if stockout_risks > 0 else "Healthy", delta_color="inverse")
-    
+    below_reorder = int((inv["Current_Stock"] < inv["Reorder_Point"]).sum())
+
+    c1, c2, c3, c4, c5 = st.columns(5)
+    c1.metric("Historical Revenue", f"LKR {total_rev:,.1f}M")
+    c2.metric("Total Units Sold", f"{total_units:,.2f}M")
+    c3.metric("Distribution OTIF", f"{otif_rate:.1f}%")
+    c4.metric("Supplier OTD", f"{supplier_otd:.1f}%")
+    c5.metric("SKUs Below Reorder", f"{below_reorder}", delta="Action Needed" if below_reorder > 0 else "Optimal", delta_color="inverse")
+
     st.divider()
-    
-    # District Demand Map (Sri Lanka Coordinates)
+
+    # Row 1: Sri Lanka Map + Next 60-Day Forecast by District
     coords = {
         "Colombo": (6.9271, 79.8612), "Gampaha": (7.0873, 79.9990),
         "Kandy": (7.2906, 80.6337), "Galle": (6.0535, 80.2210),
         "Kurunegala": (7.4818, 80.3609), "Jaffna": (9.6615, 80.0255)
     }
-    loc_summary = sales.groupby("Location", as_index=False)["Units_Sold"].sum()
+    loc_summary = sales.groupby("Location", as_index=False).agg(
+        Units_Sold=("Units_Sold", "sum"),
+        Revenue_M=("Revenue_LKR", lambda x: round(x.sum() / 1e6, 2))
+    )
     loc_summary["lat"] = loc_summary["Location"].map(lambda x: coords[x][0])
     loc_summary["lon"] = loc_summary["Location"].map(lambda x: coords[x][1])
-    
-    col_map, col_bar = st.columns([1.2, 1])
+
+    col_map, col_fc = st.columns([1.25, 1])
     with col_map:
         st.subheader("Sri Lanka Demand Hotspots")
         fig_map = px.scatter_map(
-            loc_summary, lat="lat", lon="lon", size="Units_Sold", color="Units_Sold",
-            hover_name="Location", zoom=6.2, center={"lat": 7.8731, "lon": 80.7718},
-            map_style="carto-positron", color_continuous_scale="Greens"
+            loc_summary, lat="lat", lon="lon", size="Units_Sold", color="Revenue_M",
+            hover_name="Location", hover_data={"Units_Sold": ":,", "Revenue_M": ":.2f", "lat": False, "lon": False},
+            zoom=6.2, center={"lat": 7.8731, "lon": 80.7718},
+            map_style="carto-positron",
+            color_continuous_scale=[[0, BRAND_GOLD], [0.5, BRAND_GREEN], [1, BRAND_DARK_GREEN]],
+            labels={"Revenue_M": "Revenue (LKR M)"}
         )
-        fig_map.update_layout(margin={"r":0,"t":0,"l":0,"b":0})
+        fig_map.update_layout(height=400, margin={"r": 0, "t": 10, "l": 0, "b": 0})
         st.plotly_chart(fig_map, use_container_width=True)
-        
-    with col_bar:
-        st.subheader("Next 60-Day Forecast by District")
+
+    with col_fc:
+        st.subheader("Next 60-Day AI Forecast by District")
         fc_loc = forecast.groupby("Location", as_index=False)["Predicted_Units"].sum().sort_values("Predicted_Units", ascending=True)
-        fig_fc = px.bar(fc_loc, x="Predicted_Units", y="Location", orientation="h", color_discrete_sequence=["#2E7D32"])
-        st.plotly_chart(fig_fc, use_container_width=True)
+        fig_fc = px.bar(
+            fc_loc, x="Predicted_Units", y="Location", orientation="h",
+            text_auto=".3s", color_discrete_sequence=[BRAND_GREEN]
+        )
+        st.plotly_chart(style_fig(fig_fc, 400), use_container_width=True)
+
+    # Row 2: Monthly Revenue Trend + SKU Revenue Mix + Cross-Functional Health
+    r2_c1, r2_c2, r2_c3 = st.columns([1.4, 1, 1.1])
+    with r2_c1:
+        st.subheader("Monthly Revenue Trend (LKR M)")
+        rev_m = sales.set_index("Date").resample("ME")["Revenue_LKR"].sum().reset_index()
+        rev_m["Revenue_M"] = rev_m["Revenue_LKR"] / 1e6
+        fig_rev = px.area(rev_m, x="Date", y="Revenue_M", color_discrete_sequence=[BRAND_GREEN])
+        fig_rev.update_traces(fillcolor="rgba(46, 158, 71, 0.22)")
+        st.plotly_chart(style_fig(fig_rev, 340), use_container_width=True)
+
+    with r2_c2:
+        st.subheader("Revenue Share by SKU")
+        sku_rev = sales.groupby("SKU", as_index=False)["Revenue_LKR"].sum()
+        fig_sku = px.pie(sku_rev, names="SKU", values="Revenue_LKR", hole=0.48, color_discrete_sequence=[BRAND_GREEN, BRAND_GOLD, BRAND_RED])
+        st.plotly_chart(style_fig(fig_sku, 340), use_container_width=True)
+
+    with r2_c3:
+        st.subheader("Supply Chain Health Scorecard")
+        mfg_eff = (mfg["Actual_Units"].sum() / mfg["Planned_Units"].sum()) * 100
+        inv_health = (inv["Current_Stock"] >= inv["Reorder_Point"]).mean() * 100
+        score_df = pd.DataFrame({
+            "Function": ["Manufacturing Plan", "Inventory Health", "Supplier OTD", "Distribution OTIF"],
+            "Score (%)": [mfg_eff, inv_health, supplier_otd, otif_rate]
+        })
+        fig_sc = px.bar(
+            score_df, x="Score (%)", y="Function", orientation="h", text_auto=".1f",
+            color="Score (%)", color_continuous_scale=[[0, BRAND_RED], [0.65, BRAND_GOLD], [1, BRAND_GREEN]],
+            range_x=[0, 105]
+        )
+        fig_sc.update_coloraxes(showscale=False)
+        st.plotly_chart(style_fig(fig_sc, 340), use_container_width=True)
 
 # ==========================================
 # 2. DEMAND & AI FORECASTING (TimesFM 3.0)
 # ==========================================
-elif page == "Demand & AI Forecasting":
+elif page == "2. Demand & AI Forecasting":
     st.title("Demand & AI Forecasting (Google TimesFM 3.0)")
-    st.caption("Powered by pretrained Google TimesFM 3.0 with monsoon, holiday, and promotion covariates.")
-    
-    f1, f2 = st.columns(2)
+    st.caption("Zero-shot multivariate forecasting powered by monsoon seasonality, rainfall, public holidays, and promotional signals.")
+
+    f1, f2, f3 = st.columns(3)
     selected_loc = f1.selectbox("Select District", sorted(sales["Location"].unique()))
     selected_sku = f2.selectbox("Select SKU", sorted(sales["SKU"].unique()))
-    
-    hist_sub = sales[(sales["Location"] == selected_loc) & (sales["SKU"] == selected_sku)].tail(120)
-    fc_sub = forecast[(forecast["Location"] == selected_loc) & (forecast["SKU"] == selected_sku)]
-    
-    # KPIs for selection
-    k1, k2, k3 = st.columns(3)
-    k1.metric("Next 60-Day Predicted Demand", f"{fc_sub['Predicted_Units'].sum():,.0f} units")
-    k2.metric("Avg Daily Forecast", f"{fc_sub['Predicted_Units'].mean():,.1f} units/day")
-    k3.metric("Peak Day Forecast", f"{fc_sub['Predicted_Units'].max():,.0f} units")
-    
-    # Historical vs Forecast Chart with Confidence Interval
-    fig = go.Figure()
-    fig.add_trace(go.Scatter(x=hist_sub["Date"], y=hist_sub["Units_Sold"], name="Historical Sales", line=dict(color="#1565C0")))
-    fig.add_trace(go.Scatter(x=fc_sub["Date"], y=fc_sub["Predicted_Units"], name="TimesFM 3.0 Forecast", line=dict(color="#2E7D32", dash="dash")))
-    fig.add_trace(go.Scatter(
+    lookback = f3.selectbox("Historical Window", [60, 120, 180, 365], index=1, format_func=lambda x: f"Last {x} Days")
+
+    hist_all = sales[(sales["Location"] == selected_loc) & (sales["SKU"] == selected_sku)].sort_values("Date")
+    hist_sub = hist_all.tail(lookback)
+    fc_sub = forecast[(forecast["Location"] == selected_loc) & (forecast["SKU"] == selected_sku)].sort_values("Date")
+
+    # KPIs
+    total_fc = fc_sub["Predicted_Units"].sum()
+    avg_fc = fc_sub["Predicted_Units"].mean()
+    peak_fc = fc_sub["Predicted_Units"].max()
+    avg_band = ((fc_sub["Upper_Bound"] - fc_sub["Lower_Bound"]) / fc_sub["Predicted_Units"].replace(0, np.nan)).mean() * 100
+
+    k1, k2, k3, k4 = st.columns(4)
+    k1.metric("Next 60-Day Forecast", f"{total_fc:,.0f} units")
+    k2.metric("Avg Daily Demand", f"{avg_fc:,.1f} units/day")
+    k3.metric("Peak Day Forecast", f"{peak_fc:,.0f} units")
+    k4.metric("Avg Uncertainty Band", f"±{avg_band/2:.1f}%")
+
+    # Visual 1: Main Forecast Line + Shaded Confidence Interval
+    fig_main = go.Figure()
+    fig_main.add_trace(go.Scatter(x=hist_sub["Date"], y=hist_sub["Units_Sold"], name="Historical Sales", line=dict(color=BRAND_BROWN, width=2)))
+    fig_main.add_trace(go.Scatter(x=fc_sub["Date"], y=fc_sub["Predicted_Units"], name="TimesFM 3.0 Forecast", line=dict(color=BRAND_GREEN, width=2.5, dash="dash")))
+    fig_main.add_trace(go.Scatter(
         x=pd.concat([fc_sub["Date"], fc_sub["Date"][::-1]]),
         y=pd.concat([fc_sub["Upper_Bound"], fc_sub["Lower_Bound"][::-1]]),
-        fill="toself", fillcolor="rgba(46, 125, 50, 0.2)", line=dict(color="rgba(255,255,255,0)"),
+        fill="toself", fillcolor="rgba(46, 158, 71, 0.20)", line=dict(color="rgba(255,255,255,0)"),
         name="80% Confidence Interval"
     ))
-    fig.update_layout(title=f"Sales & 60-Day Forecast: {selected_sku} in {selected_loc}", xaxis_title="Date", yaxis_title="Units")
-    st.plotly_chart(fig, use_container_width=True)
+    fig_main.update_layout(title=f"Historical Sales vs. 60-Day AI Forecast ({selected_sku} — {selected_loc})", xaxis_title="Date", yaxis_title="Units")
+    st.plotly_chart(style_fig(fig_main, 410), use_container_width=True)
+
+    # Row 2: Monsoon Impact + Promo/Holiday Lift
+    c_left, c_right = st.columns(2)
+    with c_left:
+        st.subheader("Monsoon Season Demand Impact by SKU")
+        mon_df = sales[sales["Location"] == selected_loc].groupby(["SKU", "Is_Monsoon_Season"], as_index=False)["Units_Sold"].mean()
+        mon_df["Season"] = mon_df["Is_Monsoon_Season"].map({0: "Dry / Normal", 1: "Monsoon Season"})
+        fig_mon = px.bar(
+            mon_df, x="SKU", y="Units_Sold", color="Season", barmode="group", text_auto=".0f",
+            color_discrete_map={"Dry / Normal": BRAND_GOLD, "Monsoon Season": BRAND_GREEN},
+            labels={"Units_Sold": "Avg Daily Units"}
+        )
+        st.plotly_chart(style_fig(fig_mon, 350), use_container_width=True)
+
+    with c_right:
+        st.subheader("Promotional & Holiday Demand Lift")
+        def label_day(row):
+            if row["Promo_Active"] == 1:
+                return "Promo Active"
+            elif row["Is_Public_Holiday"] == 1:
+                return "Public Holiday"
+            return "Standard Day"
+        lift_df = hist_all.copy()
+        lift_df["Day_Type"] = lift_df.apply(label_day, axis=1)
+        lift_summary = lift_df.groupby("Day_Type", as_index=False)["Units_Sold"].mean()
+        fig_lift = px.bar(
+            lift_summary, x="Day_Type", y="Units_Sold", color="Day_Type", text_auto=".1f",
+            color_discrete_map={"Standard Day": BRAND_BROWN, "Public Holiday": BRAND_GOLD, "Promo Active": BRAND_RED},
+            labels={"Units_Sold": "Avg Daily Units"}
+        )
+        fig_lift.update_layout(showlegend=False)
+        st.plotly_chart(style_fig(fig_lift, 350), use_container_width=True)
+
+    # Row 3: Rainfall Correlation + District x SKU Forecast Heatmap
+    r3_1, r3_2 = st.columns(2)
+    with r3_1:
+        st.subheader("Rainfall (mm) vs. Daily Units Sold")
+        rain_sample = hist_all.tail(250).copy()
+        rain_sample["Season"] = rain_sample["Is_Monsoon_Season"].map({0: "Dry / Normal", 1: "Monsoon"})
+        fig_rain = px.scatter(
+            rain_sample, x="Avg_Rainfall_mm", y="Units_Sold", color="Season",
+            color_discrete_map={"Dry / Normal": BRAND_AMBER, "Monsoon": BRAND_GREEN},
+            opacity=0.75, labels={"Avg_Rainfall_mm": "Daily Rainfall (mm)"}
+        )
+        st.plotly_chart(style_fig(fig_rain, 350), use_container_width=True)
+
+    with r3_2:
+        st.subheader("Next 60-Day Forecast Heatmap (District × SKU)")
+        heat_df = forecast.pivot_table(index="Location", columns="SKU", values="Predicted_Units", aggfunc="sum")
+        fig_heat = px.imshow(
+            heat_df, text_auto=".0f", aspect="auto",
+            color_continuous_scale=[[0, BRAND_CREAM], [0.5, BRAND_GOLD], [1, BRAND_GREEN]]
+        )
+        st.plotly_chart(style_fig(fig_heat, 350), use_container_width=True)
 
 # ==========================================
 # 3. PROCUREMENT & HERBS
 # ==========================================
-elif page == "Procurement & Herbs":
+elif page == "3. Procurement & Herbs":
     st.title("Procurement & Raw Herbal Materials")
-    
-    c1, c2, c3 = st.columns(3)
-    c1.metric("Total Spend", f"LKR {proc['Total_Cost_LKR'].sum()/1e6:,.2f}M")
-    c2.metric("Avg Supplier Lead Time", f"{proc['Lead_Time_Days'].mean():.1f} days")
-    c3.metric("On-Time Delivery Rate", f"{proc['On_Time_Delivery'].mean()*100:.1f}%")
-    
-    col1, col2 = st.columns(2)
+
+    selected_herbs = st.multiselect("Filter Herbal Ingredients", sorted(proc["Material_Name"].unique()), default=sorted(proc["Material_Name"].unique()))
+    p_df = proc[proc["Material_Name"].isin(selected_herbs)]
+
+    c1, c2, c3, c4 = st.columns(4)
+    c1.metric("Total Herbal Spend", f"LKR {p_df['Total_Cost_LKR'].sum()/1e6:,.2f}M")
+    c2.metric("Total Volume Procured", f"{p_df['Quantity_Kg'].sum():,.0f} kg")
+    c3.metric("Avg Supplier Lead Time", f"{p_df['Lead_Time_Days'].mean():.1f} days")
+    c4.metric("On-Time Delivery Rate", f"{p_df['On_Time_Delivery'].mean()*100:.1f}%")
+
+    # Row 1: Supplier Performance Quadrant + Spend by Supplier
+    col1, col2 = st.columns([1.3, 1])
     with col1:
-        st.subheader("Average Lead Time by Herb")
-        lt_df = proc.groupby("Material_Name", as_index=False)["Lead_Time_Days"].mean()
-        st.plotly_chart(px.bar(lt_df, x="Material_Name", y="Lead_Time_Days", color="Material_Name"), use_container_width=True)
+        st.subheader("Supplier Performance Matrix (Lead Time vs. OTD %)")
+        sup_perf = p_df.groupby(["Supplier_Name", "Material_Name"], as_index=False).agg(
+            Avg_Lead_Time=("Lead_Time_Days", "mean"),
+            OTD_Rate=("On_Time_Delivery", lambda x: x.mean() * 100),
+            Total_Spend=("Total_Cost_LKR", "sum")
+        )
+        fig_quad = px.scatter(
+            sup_perf, x="Avg_Lead_Time", y="OTD_Rate", size="Total_Spend", color="Material_Name",
+            hover_name="Supplier_Name", text="Supplier_Name",
+            color_discrete_sequence=SAMAHAN_PALETTE,
+            labels={"Avg_Lead_Time": "Avg Lead Time (Days)", "OTD_Rate": "On-Time Delivery (%)"}
+        )
+        fig_quad.update_traces(textposition="top center")
+        fig_quad.add_hline(y=70, line_dash="dot", line_color=BRAND_RED, annotation_text="70% OTD Target")
+        st.plotly_chart(style_fig(fig_quad, 390), use_container_width=True)
+
     with col2:
-        st.subheader("Spend by Supplier (LKR)")
-        sup_df = proc.groupby("Supplier_Name", as_index=False)["Total_Cost_LKR"].sum()
-        st.plotly_chart(px.pie(sup_df, names="Supplier_Name", values="Total_Cost_LKR", hole=0.4), use_container_width=True)
+        st.subheader("Spend Distribution by Supplier")
+        sup_spend = p_df.groupby("Supplier_Name", as_index=False)["Total_Cost_LKR"].sum()
+        fig_pie = px.pie(sup_spend, names="Supplier_Name", values="Total_Cost_LKR", hole=0.45, color_discrete_sequence=SAMAHAN_PALETTE)
+        st.plotly_chart(style_fig(fig_pie, 390), use_container_width=True)
+
+    # Row 2: Monthly Procurement Spend + Lead Time Variability Box Plot
+    r2_1, r2_2 = st.columns(2)
+    with r2_1:
+        st.subheader("Monthly Herbal Procurement Spend (LKR)")
+        p_monthly = p_df.assign(Month=p_df["Order_Date"].dt.to_period("M").dt.to_timestamp())
+        p_monthly = p_monthly.groupby(["Month", "Material_Name"], as_index=False)["Total_Cost_LKR"].sum()
+        fig_pm = px.bar(p_monthly, x="Month", y="Total_Cost_LKR", color="Material_Name", color_discrete_sequence=SAMAHAN_PALETTE)
+        st.plotly_chart(style_fig(fig_pm, 360), use_container_width=True)
+
+    with r2_2:
+        st.subheader("Lead Time Variability by Herb (Days)")
+        fig_lt = px.box(p_df, x="Material_Name", y="Lead_Time_Days", color="Material_Name", color_discrete_sequence=SAMAHAN_PALETTE)
+        fig_lt.update_layout(showlegend=False)
+        st.plotly_chart(style_fig(fig_lt, 360), use_container_width=True)
+
+    st.subheader("Recent Purchase Orders")
+    st.dataframe(p_df.sort_values("Order_Date", ascending=False).head(12), use_container_width=True)
 
 # ==========================================
 # 4. MANUFACTURING & PRODUCTION
 # ==========================================
-elif page == "Manufacturing & Production":
+elif page == "4. Manufacturing & Production":
     st.title("Manufacturing & Production Efficiency")
-    
-    efficiency = (mfg["Actual_Units"].sum() / mfg["Planned_Units"].sum()) * 100
-    c1, c2, c3 = st.columns(3)
+
+    line_opt = st.radio("Filter Production Line", ["All Lines"] + sorted(mfg["Plant_Line"].unique()), horizontal=True)
+    m_df = mfg if line_opt == "All Lines" else mfg[mfg["Plant_Line"] == line_opt]
+
+    efficiency = (m_df["Actual_Units"].sum() / m_df["Planned_Units"].sum()) * 100
+    c1, c2, c3, c4 = st.columns(4)
     c1.metric("Plan Achievement", f"{efficiency:.1f}%")
-    c2.metric("Avg Defect Rate", f"{mfg['Defect_Rate_Pct'].mean():.2f}%")
-    c3.metric("Total Downtime", f"{mfg['Machine_Downtime_Hours'].sum():,.1f} hrs")
-    
-    mfg_monthly = mfg.set_index("Date").resample("ME")[["Planned_Units", "Actual_Units"]].sum().reset_index()
-    fig_mfg = px.line(mfg_monthly, x="Date", y=["Planned_Units", "Actual_Units"], title="Monthly Planned vs Actual Production")
-    st.plotly_chart(fig_mfg, use_container_width=True)
+    c2.metric("Total Actual Output", f"{m_df['Actual_Units'].sum()/1e6:,.2f}M units")
+    c3.metric("Avg Defect Rate", f"{m_df['Defect_Rate_Pct'].mean():.2f}%")
+    c4.metric("Total Machine Downtime", f"{m_df['Machine_Downtime_Hours'].sum():,.1f} hrs")
+
+    # Row 1: Monthly Planned vs Actual + Defect Rate Control Chart
+    col1, col2 = st.columns(2)
+    with col1:
+        st.subheader("Monthly Planned vs. Actual Output")
+        mfg_m = m_df.set_index("Date").resample("ME")[["Planned_Units", "Actual_Units"]].sum().reset_index()
+        fig_pa = px.line(
+            mfg_m, x="Date", y=["Planned_Units", "Actual_Units"], markers=True,
+            color_discrete_map={"Planned_Units": BRAND_AMBER, "Actual_Units": BRAND_GREEN}
+        )
+        st.plotly_chart(style_fig(fig_pa, 360), use_container_width=True)
+
+    with col2:
+        st.subheader("Quality Control: Monthly Avg Defect Rate (%)")
+        def_m = m_df.set_index("Date").resample("ME")["Defect_Rate_Pct"].mean().reset_index()
+        fig_def = px.line(def_m, x="Date", y="Defect_Rate_Pct", markers=True, color_discrete_sequence=[BRAND_RED])
+        fig_def.add_hline(y=2.0, line_dash="dash", line_color=BRAND_BROWN, annotation_text="2.0% Max Defect Threshold")
+        st.plotly_chart(style_fig(fig_def, 360), use_container_width=True)
+
+    # Row 2: Downtime by Plant Line + Downtime vs Output Shortfall
+    r2_1, r2_2 = st.columns(2)
+    with r2_1:
+        st.subheader("Monthly Machine Downtime by Line (Hours)")
+        dt_m = mfg.assign(Month=mfg["Date"].dt.to_period("M").dt.to_timestamp())
+        dt_m = dt_m.groupby(["Month", "Plant_Line"], as_index=False)["Machine_Downtime_Hours"].sum()
+        fig_dt = px.bar(dt_m, x="Month", y="Machine_Downtime_Hours", color="Plant_Line", barmode="stack",
+                        color_discrete_sequence=[BRAND_GREEN, BRAND_GOLD])
+        st.plotly_chart(style_fig(fig_dt, 350), use_container_width=True)
+
+    with r2_2:
+        st.subheader("Plant Line Scorecard Comparison")
+        line_sum = mfg.groupby("Plant_Line", as_index=False).agg(
+            Plan_Achievement_Pct=("Achievement_Pct", "mean"),
+            Avg_Defect_Pct=("Defect_Rate_Pct", "mean"),
+            Avg_Downtime_Hrs=("Machine_Downtime_Hours", "mean")
+        )
+        fig_ls = px.bar(
+            line_sum.melt(id_vars="Plant_Line", var_name="Metric", value_name="Value"),
+            x="Metric", y="Value", color="Plant_Line", barmode="group", text_auto=".2f",
+            color_discrete_sequence=[BRAND_GREEN, BRAND_AMBER]
+        )
+        st.plotly_chart(style_fig(fig_ls, 350), use_container_width=True)
 
 # ==========================================
 # 5. INVENTORY & WAREHOUSING
 # ==========================================
-elif page == "Inventory & Warehousing":
+elif page == "5. Inventory & Warehousing":
     st.title("Inventory & Warehousing Health")
-    
-    # Combine current inventory with upcoming 30-day forecast to spot future stockouts
-    fc_30 = forecast.groupby(["Location", "SKU"], as_index=False)["Predicted_Units"].sum()
-    fc_30.rename(columns={"Location": "Warehouse_Location", "Predicted_Units": "Next_60d_Forecast"}, inplace=True)
-    inv_merged = inv.merge(fc_30, on=["Warehouse_Location", "SKU"], how="left")
-    
-    st.subheader("Stock Alerts (Below Safety Stock)")
-    alerts = inv_merged[inv_merged["Stockout_Risk_Flag"] == 1]
-    if len(alerts) > 0:
-        st.error(f"⚠️ {len(alerts)} warehouse SKUs are currently below safety stock!")
-        st.dataframe(alerts[["Warehouse_Location", "SKU", "Current_Stock", "Safety_Stock", "Next_60d_Forecast"]], use_container_width=True)
-    else:
-        st.success("All warehouses are above safety stock.")
-        
-    st.subheader("Current Stock vs Reorder Point by Warehouse")
-    fig_inv = px.bar(inv_merged, x="Warehouse_Location", y=["Current_Stock", "Reorder_Point"], color="SKU", barmode="group")
-    st.plotly_chart(fig_inv, use_container_width=True)
+
+    # Merge with Next 60-Day TimesFM Forecast for AI-Driven Replenishment
+    fc_60 = forecast.groupby(["Location", "SKU"], as_index=False)["Predicted_Units"].sum()
+    fc_60.rename(columns={"Location": "Warehouse_Location", "Predicted_Units": "Next_60d_Forecast"}, inplace=True)
+    inv_m = inv.merge(fc_60, on=["Warehouse_Location", "SKU"], how="left")
+
+    def classify_stock(row):
+        if row["Current_Stock"] < row["Safety_Stock"]:
+            return "Critical (Below Safety)"
+        elif row["Current_Stock"] < row["Reorder_Point"]:
+            return "Reorder Needed"
+        return "Healthy"
+
+    inv_m["Stock_Status"] = inv_m.apply(classify_stock, axis=1)
+    inv_m["Suggested_Order_Qty"] = (inv_m["Next_60d_Forecast"] + inv_m["Safety_Stock"] - inv_m["Current_Stock"]).clip(lower=0).round(0)
+
+    c1, c2, c3, c4 = st.columns(4)
+    c1.metric("Total Stock On Hand", f"{inv_m['Current_Stock'].sum():,.0f} units")
+    c2.metric("Avg Days On Hand (DOH)", f"{inv_m['Days_of_Inventory_On_Hand'].mean():.1f} days")
+    c3.metric("Below Reorder Point", f"{(inv_m['Current_Stock'] < inv_m['Reorder_Point']).sum()} SKUs")
+    c4.metric("Critical Safety Alerts", f"{(inv_m['Stock_Status'] == 'Critical (Below Safety)').sum()} SKUs")
+
+    # Row 1: Current Stock vs Next 60-Day AI Forecast + Stock Health Donut
+    col1, col2 = st.columns([1.4, 1])
+    with col1:
+        st.subheader("Current Stock vs. Next 60-Day AI Demand (by Warehouse)")
+        wh_comp = inv_m.groupby("Warehouse_Location", as_index=False)[["Current_Stock", "Next_60d_Forecast"]].sum()
+        fig_cov = px.bar(
+            wh_comp, x="Warehouse_Location", y=["Current_Stock", "Next_60d_Forecast"], barmode="group",
+            color_discrete_map={"Current_Stock": BRAND_GREEN, "Next_60d_Forecast": BRAND_AMBER}
+        )
+        st.plotly_chart(style_fig(fig_cov, 370), use_container_width=True)
+
+    with col2:
+        st.subheader("Inventory Health Segmentation")
+        stat_cnt = inv_m["Stock_Status"].value_counts().reset_index()
+        stat_cnt.columns = ["Status", "Count"]
+        fig_stat = px.pie(
+            stat_cnt, names="Status", values="Count", hole=0.48,
+            color="Status",
+            color_discrete_map={"Healthy": BRAND_GREEN, "Reorder Needed": BRAND_GOLD, "Critical (Below Safety)": BRAND_RED}
+        )
+        st.plotly_chart(style_fig(fig_stat, 370), use_container_width=True)
+
+    # Row 2: DOH Heatmap + Reorder Point Comparison
+    r2_1, r2_2 = st.columns(2)
+    with r2_1:
+        st.subheader("Days of Inventory On Hand (DOH) Heatmap")
+        doh_piv = inv_m.pivot(index="Warehouse_Location", columns="SKU", values="Days_of_Inventory_On_Hand")
+        fig_doh = px.imshow(
+            doh_piv, text_auto=".1f", aspect="auto",
+            color_continuous_scale=[[0, BRAND_RED], [0.4, BRAND_GOLD], [1, BRAND_GREEN]]
+        )
+        st.plotly_chart(style_fig(fig_doh, 350), use_container_width=True)
+
+    with r2_2:
+        st.subheader("Current Stock vs. Reorder Point (by SKU)")
+        sku_inv = inv_m.groupby("SKU", as_index=False)[["Current_Stock", "Reorder_Point", "Safety_Stock"]].sum()
+        fig_si = px.bar(
+            sku_inv, x="SKU", y=["Current_Stock", "Reorder_Point", "Safety_Stock"], barmode="group",
+            color_discrete_map={"Current_Stock": BRAND_GREEN, "Reorder_Point": BRAND_GOLD, "Safety_Stock": BRAND_RED}
+        )
+        st.plotly_chart(style_fig(fig_si, 350), use_container_width=True)
+
+    st.subheader("AI-Driven Replenishment Plan (Actionable Table)")
+    st.dataframe(
+        inv_m[["Warehouse_Location", "SKU", "Stock_Status", "Current_Stock", "Reorder_Point", "Next_60d_Forecast", "Suggested_Order_Qty"]]
+        .sort_values("Suggested_Order_Qty", ascending=False),
+        use_container_width=True
+    )
 
 # ==========================================
 # 6. DISTRIBUTION & LOGISTICS
 # ==========================================
-elif page == "Distribution & Logistics":
-    st.title("Distribution & Logistics")
-    
-    c1, c2, c3 = st.columns(3)
-    c1.metric("Total Shipments", f"{len(dist):,}")
-    c2.metric("On-Time Deliveries", f"{(dist['Status']=='Delivered').mean()*100:.1f}%")
-    c3.metric("Avg Transport Cost", f"LKR {dist['Transport_Cost_LKR'].mean():,.0f}")
-    
+elif page == "6. Distribution & Logistics":
+    st.title("Distribution & Logistics Performance")
+
+    selected_dests = st.multiselect("Filter Destination Districts", sorted(dist["Destination_District"].unique()), default=sorted(dist["Destination_District"].unique()))
+    d_df = dist[dist["Destination_District"].isin(selected_dests)]
+
+    c1, c2, c3, c4 = st.columns(4)
+    c1.metric("Total Shipments", f"{len(d_df):,}")
+    c2.metric("On-Time Delivery (OTIF)", f"{(d_df['Status'] == 'Delivered').mean()*100:.1f}%")
+    c3.metric("Avg Transit Time", f"{d_df['Transit_Days'].mean():.1f} days")
+    c4.metric("Total Freight Spend", f"LKR {d_df['Transport_Cost_LKR'].sum()/1e6:,.2f}M")
+
+    # Row 1: Delivery Status by District + Monthly OTIF Trend
     col1, col2 = st.columns(2)
     with col1:
-        st.subheader("Delivery Status by District")
-        st.plotly_chart(px.histogram(dist, x="Destination_District", color="Status", barmode="group"), use_container_width=True)
+        st.subheader("On-Time vs. Delayed Shipments by District")
+        fig_stat = px.histogram(
+            d_df, x="Destination_District", color="Status", barmode="group",
+            color_discrete_map={"Delivered": BRAND_GREEN, "Delayed": BRAND_RED}
+        )
+        st.plotly_chart(style_fig(fig_stat, 360), use_container_width=True)
+
     with col2:
-        st.subheader("Transport Cost Distribution by District")
-        st.plotly_chart(px.box(dist, x="Destination_District", y="Transport_Cost_LKR", color="Destination_District"), use_container_width=True)
+        st.subheader("Monthly On-Time Delivery Rate (OTIF %)")
+        otif_m = d_df.set_index("Dispatch_Date").resample("ME")["Status"].apply(lambda x: (x == "Delivered").mean() * 100).reset_index()
+        otif_m.columns = ["Month", "OTIF_Pct"]
+        fig_otif = px.line(otif_m, x="Month", y="OTIF_Pct", markers=True, color_discrete_sequence=[BRAND_GREEN])
+        fig_otif.add_hline(y=85, line_dash="dash", line_color=BRAND_RED, annotation_text="85% OTIF Target")
+        st.plotly_chart(style_fig(fig_otif, 360), use_container_width=True)
+
+    # Row 2: Average Delay Days + Transport Cost Distribution
+    r2_1, r2_2 = st.columns(2)
+    with r2_1:
+        st.subheader("Average Delivery Delay by District (Days)")
+        del_df = d_df.groupby("Destination_District", as_index=False)["Delay_Days"].mean().sort_values("Delay_Days", ascending=True)
+        fig_del = px.bar(del_df, x="Delay_Days", y="Destination_District", orientation="h", text_auto=".2f", color_discrete_sequence=[BRAND_AMBER])
+        st.plotly_chart(style_fig(fig_del, 350), use_container_width=True)
+
+    with r2_2:
+        st.subheader("Transport Cost Distribution by District (LKR)")
+        fig_cost = px.box(d_df, x="Destination_District", y="Transport_Cost_LKR", color="Destination_District", color_discrete_sequence=SAMAHAN_PALETTE)
+        fig_cost.update_layout(showlegend=False)
+        st.plotly_chart(style_fig(fig_cost, 350), use_container_width=True)
+
+    st.subheader("Monthly Freight Spend Trend (LKR)")
+    cost_m = d_df.set_index("Dispatch_Date").resample("ME")["Transport_Cost_LKR"].sum().reset_index()
+    fig_cm = px.area(cost_m, x="Dispatch_Date", y="Transport_Cost_LKR", color_discrete_sequence=[BRAND_BROWN])
+    fig_cm.update_traces(fillcolor="rgba(244, 196, 48, 0.30)")
+    st.plotly_chart(style_fig(fig_cm, 310), use_container_width=True)
