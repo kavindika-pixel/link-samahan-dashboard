@@ -438,7 +438,7 @@ elif page == "2. Demand & AI Forecasting":
         fill="toself", fillcolor="rgba(46, 158, 71, 0.20)", line=dict(color="rgba(255,255,255,0)"),
         name="80% Confidence Interval"
     ))
-   st.subheader(f"Sales & 60-Day Forecast: {selected_sku} in {selected_loc}")
+    st.subheader(f"Sales & 60-Day Forecast: {selected_sku} in {selected_loc}")
     fig_main = style_fig(fig_main, 410)
     fig_main.update_layout(
         xaxis_title="Date",
