@@ -5,6 +5,7 @@ import numpy as np
 import plotly.express as px
 import plotly.graph_objects as go
 import os
+import base64
 from PIL import Image
 
 # ==========================================
@@ -60,9 +61,9 @@ st.markdown(f"""
         border-radius: 10px;
     }}
 
-    /* 0. Remove Extra Top Whitespace on Main Page */
+    /* 0. Clean Top Spacing Below Streamlit Toolbar */
     div.block-container {{
-        padding-top: 1.5rem !important;
+        padding-top: 3.2rem !important;
         padding-bottom: 1.5rem !important;
     }}
 
@@ -91,14 +92,18 @@ st.markdown(f"""
         line-height: 1.2 !important;
     }}
 
-    /* 3. Branded Header Banner */
+    /* 3. Branded Header Banner (Fixed Height to Match Hero Image) */
     .samahan-banner {{
         background: linear-gradient(135deg, #FFFDF5 0%, {BRAND_CREAM} 65%, #F8E596 100%);
         border: 1px solid #EBD88B;
         border-left: 8px solid {BRAND_GREEN};
         border-radius: 14px;
-        padding: 16px 22px;
-        margin-bottom: 0px;
+        padding: 14px 22px;
+        height: 125px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        box-sizing: border-box;
     }}
     .link-badge {{
         display: inline-block;
