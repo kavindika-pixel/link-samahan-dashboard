@@ -26,28 +26,32 @@ BRAND_BROWN = "#4A3728"
 BRAND_CREAM = "#FBF5D6"
 VEDAHEAL_PALETTE = [BRAND_GREEN, BRAND_AMBER, BRAND_RED, BRAND_BROWN, "#7CB342", "#E67E22"]
 
-# Custom CSS for Executive Cards, Brand Banner & Compact Sidebar
+# Custom CSS for Executive Cards, Brand Banner & High-Contrast VedaHeal Theme
 st.markdown(f"""
 <style>
-    /* 1. Navigation Bar (Sidebar) Background & Compact Spacing */
-    section[data-testid="stSidebar"] {{
-        background: linear-gradient(180deg, #FBF5D6 0%, #F5E29C 100%);
-        border-right: 2px solid #E5D283;
+    /* 0. Force Light Brand Canvas Across All Browser/OS Theme Settings */
+    div[data-testid="stAppViewContainer"],
+    section[data-testid="stMain"] {{
+        background-color: #FFFDF7 !important;
         color: {BRAND_BROWN} !important;
     }}
-    section[data-testid="stSidebar"] p,
-    section[data-testid="stSidebar"] span,
-    section[data-testid="stSidebar"] label,
-    section[data-testid="stSidebar"] div[data-testid="stMarkdownContainer"] {{
+    header[data-testid="stHeader"] {{
+        background-color: rgba(255, 253, 247, 0.92) !important;
+    }}
+    div.block-container {{
+        padding-top: 3.2rem !important;
+        padding-bottom: 1.5rem !important;
+    }}
+    p, li, label, div[data-testid="stMarkdownContainer"] {{
         color: {BRAND_BROWN} !important;
     }}
-    section[data-testid="stSidebar"] h1,
-    section[data-testid="stSidebar"] h2,
-    section[data-testid="stSidebar"] h3 {{
-        color: {BRAND_DARK_GREEN} !important;
+    div[data-testid="stCaptionContainer"] p {{
+        color: #6E5846 !important;
     }}
+
+    /* 1. VedaHeal Navigation Bar (Sidebar) Background & Compact Spacing */
     section[data-testid="stSidebar"] {{
-        background: linear-gradient(180deg, #FBF5D6 0%, #F5E29C 100%);
+        background: linear-gradient(180deg, #FBF5D6 0%, #F5E29C 100%) !important;
         border-right: 2px solid #E5D283;
     }}
     section[data-testid="stSidebar"] div[data-testid="stSidebarHeader"] {{
@@ -76,15 +80,33 @@ st.markdown(f"""
         border-radius: 10px;
     }}
 
-    /* 0. Clean Top Spacing Below Streamlit Toolbar */
-    div.block-container {{
-        padding-top: 3.2rem !important;
-        padding-bottom: 1.5rem !important;
+    /* 1b. High-Contrast Date Input, Dropdowns & Green Filter Pills */
+    div[data-baseweb="input"],
+    div[data-baseweb="input"] > div,
+    div[data-baseweb="select"] > div {{
+        background-color: #FFFFFF !important;
+        border-color: #DEC874 !important;
+        color: {BRAND_BROWN} !important;
+    }}
+    div[data-baseweb="input"] input,
+    div[data-baseweb="select"] input,
+    div[data-baseweb="select"] span {{
+        color: {BRAND_BROWN} !important;
+        -webkit-text-fill-color: {BRAND_BROWN} !important;
+    }}
+    span[data-baseweb="tag"] {{
+        background-color: {BRAND_GREEN} !important;
+        color: #FFFFFF !important;
+    }}
+    span[data-baseweb="tag"] span,
+    span[data-baseweb="tag"] svg {{
+        color: #FFFFFF !important;
+        fill: #FFFFFF !important;
     }}
 
-    /* 2. KPI Metric Card Styling (Equal Height & Full Number Fit) */
+    /* 2. KPI Metric Card Styling (Visible Titles & Values in All Modes) */
     div[data-testid="stMetric"] {{
-        background-color: #FFFFFF;
+        background-color: #FFFFFF !important;
         border: 1px solid #EFE4B0;
         border-left: 5px solid {BRAND_GREEN};
         padding: 12px 14px;
@@ -95,20 +117,24 @@ st.markdown(f"""
         flex-direction: column;
         justify-content: center;
     }}
-    div[data-testid="stMetricLabel"] {{
-        color: {BRAND_BROWN};
-        font-weight: 600;
-        font-size: 0.85rem;
+    div[data-testid="stMetricLabel"],
+    div[data-testid="stMetricLabel"] p,
+    div[data-testid="stMetricLabel"] div {{
+        color: {BRAND_BROWN} !important;
+        font-weight: 600 !important;
+        font-size: 0.85rem !important;
+        opacity: 1 !important;
     }}
-    div[data-testid="stMetricValue"] {{
-        color: {BRAND_DARK_GREEN};
-        font-weight: 700;
+    div[data-testid="stMetricValue"],
+    div[data-testid="stMetricValue"] div {{
+        color: {BRAND_DARK_GREEN} !important;
+        font-weight: 700 !important;
         font-size: 1.45rem !important;
         line-height: 1.2 !important;
     }}
 
     /* 3. Branded Header Banner (Fixed Height to Match Hero Image) */
-    .brand-banner {{
+    .samahan-banner {{
         background: linear-gradient(135deg, #FFFDF5 0%, {BRAND_CREAM} 65%, #F8E596 100%);
         border: 1px solid #EBD88B;
         border-left: 8px solid {BRAND_GREEN};
@@ -120,25 +146,25 @@ st.markdown(f"""
         justify-content: center;
         box-sizing: border-box;
     }}
-    .brand-badge {{
+    .link-badge {{
         display: inline-block;
         background-color: {BRAND_RED};
-        color: white;
+        color: #FFFFFF !important;
         font-weight: 800;
         padding: 4px 11px;
         border-radius: 50%;
-        font-size: 0.9rem;
+        font-size: 0.95rem;
         margin-right: 6px;
         vertical-align: middle;
     }}
-    .brand-title {{
-        color: {BRAND_GREEN};
+    .samahan-title {{
+        color: {BRAND_GREEN} !important;
         font-size: 1.9rem;
         font-weight: 800;
         vertical-align: middle;
     }}
-    .brand-sub {{
-        color: {BRAND_BROWN};
+    .samahan-sub {{
+        color: {BRAND_BROWN} !important;
         font-size: 0.98rem;
         margin-top: 6px;
     }}
