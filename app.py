@@ -213,8 +213,8 @@ st.sidebar.info("🌿 **AI Engine:** Pretrained Google TimesFM 3.0\n\n📊 **Dat
 # 1. EXECUTIVE OVERVIEW
 # ==========================================
 if page == "1. Executive Overview":
-    # Hero Banner with Optional Product Image
-    b_col1, b_col2 = st.columns([3.2, 1])
+    # Hero Banner Vertically Aligned with Compact Product Image
+    b_col1, b_col2 = st.columns([4.5, 1], vertical_alignment="center")
     with b_col1:
         st.markdown(
             '<div class="samahan-banner">'
@@ -226,7 +226,13 @@ if page == "1. Executive Overview":
         )
     with b_col2:
         if product_path:
-            st.image(product_path, use_container_width=True)
+            prod_img = Image.open(product_path).convert("RGBA")
+            bbox = prod_img.getbbox()
+            if bbox:
+                prod_img = prod_img.crop(bbox)
+            st.image(prod_img, width=115)
+
+    st.markdown("<div style='height: 12px;'></div>", unsafe_allow_html=True)
 
     # Top Executive KPIs
     total_rev = sales["Revenue_LKR"].sum() / 1e6
