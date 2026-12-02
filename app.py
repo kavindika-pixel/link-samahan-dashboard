@@ -60,23 +60,35 @@ st.markdown(f"""
         border-radius: 10px;
     }}
 
-    /* 2. KPI Metric Card Styling */
+    /* 0. Remove Extra Top Whitespace on Main Page */
+    div.block-container {{
+        padding-top: 1.5rem !important;
+        padding-bottom: 1.5rem !important;
+    }}
+
+    /* 2. KPI Metric Card Styling (Equal Height & Full Number Fit) */
     div[data-testid="stMetric"] {{
         background-color: #FFFFFF;
         border: 1px solid #EFE4B0;
         border-left: 5px solid {BRAND_GREEN};
-        padding: 14px 18px;
+        padding: 12px 14px;
         border-radius: 10px;
         box-shadow: 0 2px 6px rgba(74, 55, 40, 0.06);
+        height: 118px !important;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
     }}
     div[data-testid="stMetricLabel"] {{
         color: {BRAND_BROWN};
         font-weight: 600;
-        font-size: 0.9rem;
+        font-size: 0.85rem;
     }}
     div[data-testid="stMetricValue"] {{
         color: {BRAND_DARK_GREEN};
         font-weight: 700;
+        font-size: 1.45rem !important;
+        line-height: 1.2 !important;
     }}
 
     /* 3. Branded Header Banner */
@@ -85,8 +97,8 @@ st.markdown(f"""
         border: 1px solid #EBD88B;
         border-left: 8px solid {BRAND_GREEN};
         border-radius: 14px;
-        padding: 18px 24px;
-        margin-bottom: 20px;
+        padding: 16px 22px;
+        margin-bottom: 0px;
     }}
     .link-badge {{
         display: inline-block;
