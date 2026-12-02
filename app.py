@@ -214,7 +214,7 @@ st.sidebar.divider()
 # ==========================================
 # GLOBAL SIDEBAR FILTERS (Date, District, SKU)
 # ==========================================
-st.sidebar.markdown("### 🔍 Global Filters")
+st.sidebar.markdown("### 🔍 Filters for All Pages")
 
 # 1. Date Range Filter (Applies to Sales, Procurement, Manufacturing & Logistics)
 min_date = sales["Date"].min().date()
