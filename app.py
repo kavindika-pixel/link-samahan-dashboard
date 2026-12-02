@@ -128,9 +128,17 @@ st.markdown(f"""
         margin-top: 6px;
     }}
 
-    /* 4. Section Headings */
-    h1, h2, h3 {{
+    /* 4. Unified Section & Chart Titles Across All Pages */
+    h1, h2 {{
         color: {BRAND_DARK_GREEN} !important;
+    }}
+    h3, h4 {{
+        color: {BRAND_DARK_GREEN} !important;
+        font-size: 1.15rem !important;
+        font-weight: 700 !important;
+        margin-top: 0.4rem !important;
+        margin-bottom: 0.35rem !important;
+        line-height: 1.3 !important;
     }}
 </style>
 """, unsafe_allow_html=True)
