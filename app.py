@@ -761,3 +761,111 @@ elif page == "6. Distribution & Logistics":
     fig_cm = px.area(cost_m, x="Dispatch_Date", y="Transport_Cost_LKR", color_discrete_sequence=[BRAND_BROWN])
     fig_cm.update_traces(fillcolor="rgba(244, 196, 48, 0.30)")
     st.plotly_chart(style_fig(fig_cm, 310), use_container_width=True)
+
+# ==========================================
+# 7. BUILT-IN USER GUIDE & DOCUMENTATION
+# ==========================================
+elif page == "7. User Guide & Help":
+    st.title("📖 Ceylon VedaHeal | Control Tower User Guide")
+    st.caption("Interactive stakeholder documentation covering business use case, measurable impact, filters, and module walkthroughs.")
+
+    # Optional Download Button (automatically appears if you upload the PDF to GitHub)
+    pdf_files = [f for f in os.listdir(".") if f.lower().endswith(".pdf")]
+    if pdf_files:
+        with open(pdf_files[0], "rb") as pdf_file:
+            st.download_button(
+                label="📥 Download Printable User Guide (PDF)",
+                data=pdf_file,
+                file_name=pdf_files[0],
+                mime="application/pdf",
+                type="primary"
+            )
+
+    st.divider()
+
+    # Section 1: Business Use Case & Architecture
+    u_col1, u_col2 = st.columns([1.3, 1])
+    with u_col1:
+        st.subheader("1. Business Use Case")
+        st.markdown("""
+        Herbal wellness demand for **Ceylon VedaHeal** is highly sensitive to Sri Lanka's monsoon seasons, rainfall intensity, public holidays, and promotional campaigns. This Control Tower solves two key operational challenges:
+        * **End-to-End Visibility:** Connects Demand Planning, Herbal Procurement, Manufacturing, Inventory, and Logistics in one live workspace.
+        * **Unbiased AI Forecasting:** Embeds a decoupled **Google TimesFM 3.0** foundation model to generate 60-day district- and SKU-level demand forecasts.
+        * **Zero-Cost Organization-Wide Sharing:** Built on an open-source Python stack (Streamlit + Plotly) with zero per-viewer BI licensing fees.
+        """)
+
+    with u_col2:
+        st.subheader("2. Quick-Start: Using Global Filters")
+        st.info("""
+        **Sidebar Controls Apply Across All Modules:**
+        * **Date Range:** Filters historical sales, POs, production batches, and shipments simultaneously.
+        * **Districts:** Updates the Sri Lanka map, regional forecasts, warehouse alerts, and delivery OTIF.
+        * **SKUs:** Isolates `10_Pack`, `30_Box`, or `100_Bulk` across revenue, demand, and stock health.
+        * **Chart Tools:** Hover for exact figures, drag to zoom, or click the camera icon on any chart to save it as a PNG.
+        """)
+
+    st.divider()
+
+    # Section 2: Business Impact Table
+    st.subheader("3. Measurable Business Impact")
+    impact_df = pd.DataFrame([
+        ["Executive Leadership", "Live KPIs & Sri Lanka district hotspot mapping", "Faster S&OP decisions with instant visibility into revenue, OTIF, and stockout risks."],
+        ["Demand Planning", "60-day TimesFM 3.0 forecasts + 80% confidence bands", "Reduces forecast bias, improves monsoon readiness, and quantifies promo lift."],
+        ["Procurement", "Supplier Lead Time vs. OTD quadrant (70% target)", "Flags underperforming herbal suppliers and stabilizes raw material lead times."],
+        ["Manufacturing", "Plan achievement, defect threshold (2.0%), downtime", "Protects batch quality and minimizes unplanned sachet/box line stoppages."],
+        ["Inventory & Warehousing", "AI-driven replenishment table vs. 60-day forecast", "Prevents stockouts while avoiding excess working capital in slow-moving SKUs."],
+        ["Distribution & Logistics", "District OTIF trend (85% target) & freight cost analysis", "Pinpoints chronic route bottlenecks and optimizes transport spend."]
+    ], columns=["Function", "Core Capability", "Business Impact"])
+    st.dataframe(impact_df, use_container_width=True, hide_index=True)
+
+    st.divider()
+
+    # Section 3: Interactive Module-by-Module Guide
+    st.subheader("4. Module-by-Module Walkthrough")
+
+    with st.expander("1. Executive Overview — Best for Senior Management & Weekly S&OP", expanded=True):
+        st.markdown("""
+        * **Top KPI Strip:** Monitors Historical Revenue (LKR M), Units Sold, Distribution OTIF (%), Supplier OTD (%), and SKUs Below Reorder.
+        * **Sri Lanka Demand Hotspots:** Bubble size = unit volume; color intensity = revenue by district.
+        * **Next 60-Day AI Forecast & Executive Row:** Compares upcoming regional demand, monthly revenue trends, SKU share, and the cross-functional Supply Chain Scorecard.
+        """)
+
+    with st.expander("2. Demand & AI Forecasting (Google TimesFM 3.0) — Best for Demand Planners & Sales"):
+        st.markdown("""
+        * **Forecast Line & Confidence Band:** Plots historical sales against the dashed green TimesFM 3.0 60-day forecast and shaded 80% confidence interval.
+        * **Demand Drivers:** Quantifies **Monsoon vs. Dry** demand lift, **Promo & Holiday** spikes, **Rainfall correlation**, and a **District × SKU** 60-day heatmap.
+        """)
+
+    with st.expander("3. Procurement & Herbs — Best for Raw Material Buyers"):
+        st.markdown("""
+        * **Supplier Performance Matrix:** Plots Avg Lead Time vs. OTD % (sized by spend) against a **70% OTD Target** benchmark.
+        * **Spend & Variability:** Tracks monthly herbal spend, lead-time box plots by ingredient (`Coriander`, `Ginger`, `Black Pepper`, `Long Pepper`, `Liquorice`), and recent POs.
+        """)
+
+    with st.expander("4. Manufacturing & Production — Best for Plant & QA Managers"):
+        st.markdown("""
+        * **Production & Quality Tracking:** Compares Planned vs. Actual monthly output and flags any month exceeding the **2.0% Max Defect Threshold**.
+        * **Line Efficiency:** Breaks down machine downtime and KPI scorecards across `Line_A_Sachets` and `Line_B_Boxes`.
+        """)
+
+    with st.expander("5. Inventory & Warehousing — Best for Warehouse & Inventory Controllers"):
+        st.markdown("""
+        * **Forward-Looking Stock Health:** Compares current warehouse stock directly against the next 60 days of TimesFM 3.0 predicted demand.
+        * **AI Replenishment Table:** Automatically calculates `Suggested_Order_Qty = Next 60-Day Forecast + Safety Stock − Current Stock`, sorted by urgency.
+        """)
+
+    with st.expander("6. Distribution & Logistics — Best for Fleet & Logistics Coordinators"):
+        st.markdown("""
+        * **Service Level Monitoring:** Tracks On-Time vs. Delayed shipments, average delay days by district, and monthly OTIF % against the **85% OTIF Target**.
+        * **Freight Analytics:** Monitors per-route transport cost variability and total monthly freight spend.
+        """)
+
+    st.divider()
+
+    # Section 4: Production Scaling Roadmap
+    st.subheader("5. Roadmap: Moving from Demo to Live Production")
+    st.markdown("""
+    1. **Live Data Integration:** Connect `load_data()` to Google BigQuery, Google Sheets, or ERP/SAP exports instead of static CSVs.
+    2. **Automated Commercial ML:** Migrate TimesFM 3.0 forecasting to **Google BigQuery ML (`AI.FORECAST`)** for scheduled weekly runs.
+    3. **Enterprise Access Control:** Deploy on **Google Cloud Run** with Identity-Aware Proxy so only authorized staff can view live operational data.
+    """)
