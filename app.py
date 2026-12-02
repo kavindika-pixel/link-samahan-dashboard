@@ -534,7 +534,12 @@ elif page == "3. Procurement & Herbs":
         )
         fig_quad.update_traces(textposition="top center")
         fig_quad.add_hline(y=70, line_dash="dot", line_color=BRAND_RED, annotation_text="70% OTD Target")
-        st.plotly_chart(style_fig(fig_quad, 390), use_container_width=True)
+        fig_quad = style_fig(fig_quad, 390)
+        fig_quad.update_layout(
+            margin=dict(l=20, r=20, t=45, b=20),
+            legend=dict(title_text="", orientation="h", yanchor="bottom", y=1.04, xanchor="left", x=0)
+        )
+        st.plotly_chart(fig_quad, use_container_width=True)
 
     with col2:
         st.subheader("Spend Distribution by Supplier")
@@ -549,7 +554,12 @@ elif page == "3. Procurement & Herbs":
         p_monthly = p_df.assign(Month=p_df["Order_Date"].dt.to_period("M").dt.to_timestamp())
         p_monthly = p_monthly.groupby(["Month", "Material_Name"], as_index=False)["Total_Cost_LKR"].sum()
         fig_pm = px.bar(p_monthly, x="Month", y="Total_Cost_LKR", color="Material_Name", color_discrete_sequence=SAMAHAN_PALETTE)
-        st.plotly_chart(style_fig(fig_pm, 360), use_container_width=True)
+        fig_pm = style_fig(fig_pm, 360)
+        fig_pm.update_layout(
+            margin=dict(l=20, r=20, t=45, b=20),
+            legend=dict(title_text="", orientation="h", yanchor="bottom", y=1.04, xanchor="left", x=0)
+        )
+        st.plotly_chart(fig_pm, use_container_width=True)
 
     with r2_2:
         st.subheader("Lead Time Variability by Herb (Days)")
